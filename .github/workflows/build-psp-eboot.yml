@@ -1,4 +1,4 @@
-name: Build PSP EBOOT.PBP
+name: Build PSP 3D EBOOT.PBP
 
 on:
   push:
@@ -9,15 +9,15 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: Download and extract PSP source
+      - name: Download and extract 3D PSP source
         run: |
-          curl -fSL "https://drive.google.com/uc?export=download&id=11LHDyWD12pndsOyB396Jq6oKpBzVBktD" -o psp_bundle
-          unzip -o psp_bundle
+          curl -fSL "https://drive.google.com/uc?export=download&id=1005nhUVqH7UdgQFizSuZQqV1jL3H3PQ3" -o psp3d_bundle
+          unzip -o psp3d_bundle
       - name: Upload extracted source
         uses: actions/upload-artifact@v4
         with:
-          name: psp-src
-          path: lumen-wastes-psp/
+          name: psp3d-src
+          path: lumen-wastes-psp-3d/
 
   build:
     needs: fetch
@@ -28,15 +28,14 @@ jobs:
       - name: Download extracted source
         uses: actions/download-artifact@v4
         with:
-          name: psp-src
-          path: lumen-wastes-psp
-      - name: Build EBOOT.PBP
+          name: psp3d-src
+          path: lumen-wastes-psp-3d
+      - name: Build 3D EBOOT.PBP
         run: |
-          psp-cmake -B build -S lumen-wastes-psp
+          psp-cmake -B build -S lumen-wastes-psp-3d
           cmake --build build
-      - name: Upload EBOOT.PBP artifact
+      - name: Upload 3D EBOOT.PBP artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lumen-wastes-psp-eboot
+          name: lumen-wastes-psp-3d-eboot
           path: build/EBOOT.PBP
-          
