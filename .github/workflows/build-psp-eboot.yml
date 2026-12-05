@@ -1,0 +1,42 @@
+name: Build PSP EBOOT.PBP
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and extract PSP source
+        run: |
+          curl -fSL "https://drive.google.com/uc?export=download&id=11LHDyWD12pndsOyB396Jq6oKpBzVBktD" -o psp_bundle
+          unzip -o psp_bundle
+      - name: Upload extracted source
+        uses: actions/upload-artifact@v4
+        with:
+          name: psp-src
+          path: lumen-wastes-psp/
+
+  build:
+    needs: fetch
+    runs-on: ubuntu-latest
+    container:
+      image: pspdev/pspdev:latest
+    steps:
+      - name: Download extracted source
+        uses: actions/download-artifact@v4
+        with:
+          name: psp-src
+          path: lumen-wastes-psp
+      - name: Build EBOOT.PBP
+        run: |
+          psp-cmake -B build -S lumen-wastes-psp
+          cmake --build build
+      - name: Upload EBOOT.PBP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumen-wastes-psp-eboot
+          path: build/EBOOT.PBP
+          
